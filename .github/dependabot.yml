@@ -1,7 +1,4 @@
-# Dependabot keeps the npm dev tooling and the CI actions current. Minor and patch bumps are batched into
-# one weekly PR per ecosystem; majors stay separate so each gets its own review. `cooldown` skips versions
-# published in the last 3 days. The shipper workflows are referenced by their moving major tag (@v1), so
-# there is nothing to bump for them.
+# Only security updates: open-pull-requests-limit 0 disables version updates; routine bumps are done by hand.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -11,6 +8,7 @@ updates:
       day: monday
       time: '06:00'
       timezone: Europe/London
+    open-pull-requests-limit: 0
     commit-message:
       prefix: chore(deps)
     cooldown:
@@ -28,6 +26,7 @@ updates:
       day: monday
       time: '06:00'
       timezone: Europe/London
+    open-pull-requests-limit: 0
     commit-message:
       prefix: chore(deps)
     cooldown:
