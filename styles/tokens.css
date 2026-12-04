@@ -81,7 +81,7 @@
   --on-accent-soft: var(--i2-signal-800);/* text on --accent-soft */
 
   --go:          #227769;                /* success: text and marks, 5.0:1 */
-  --go-soft:     rgba(34, 119, 105, 0.1);
+  --go-soft:     rgba(34, 119, 105, 0.06); /* --go on it: 4.5:1 or more on --bg and --bg-raised */
   --stop:        #ba4238;                /* danger: text and marks, 5.0:1 */
 
   --link:        var(--i2-navy-900);
@@ -172,7 +172,7 @@
   --on-accent-soft: var(--i2-ink-50);
 
   --go:          #2fa692;
-  --go-soft:     rgba(47, 166, 146, 0.14);
+  --go-soft:     rgba(47, 166, 146, 0.1);
   --stop:        #d06b62;
 
   --link:        var(--i2-ink-50);
@@ -211,7 +211,7 @@
     --on-accent-soft: var(--i2-ink-50);
 
     --go:          #2fa692;
-    --go-soft:     rgba(47, 166, 146, 0.14);
+    --go-soft:     rgba(47, 166, 146, 0.1);
     --stop:        #d06b62;
 
     --link:        var(--i2-ink-50);

@@ -378,3 +378,106 @@ describe('scheduled blog (blog-src)', async () => {
     assert.ok(ignored.includes('blog-src'));
   });
 });
+
+describe('keyboard order (UI-05)', () => {
+  it('puts the menu button before the links it opens, so Tab moves from the button into the menu', () => {
+    pages.forEach((page) => {
+      const html = read(page);
+      const toggle = html.indexOf('<button class="nav-toggle"');
+      assert.ok(toggle > -1, `${page} has no menu button`);
+      assert.ok(toggle < html.indexOf('<nav class="nav-links"'), page);
+    });
+  });
+});
+
+describe('colour contrast of the token pairs used together (UI-14)', () => {
+  const tokens = read('styles/tokens.css');
+  const declarations = (block) =>
+    Object.fromEntries([...block.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2]]));
+  const light = declarations(tokens.match(/:root \{[\s\S]*?\n\}/)[0]);
+  const themes = {
+    light,
+    dark: {
+      ...light,
+      ...declarations(tokens.match(/@media \(prefers-color-scheme: dark\) \{[\s\S]*\n\}/)[0]),
+    },
+  };
+
+  // A colour as [r, g, b, alpha]; var() references are followed.
+  const colour = (theme, value) => {
+    const v = value.trim();
+    const ref = v.match(/^var\((--[\w-]+)\)$/);
+    if (ref) return colour(theme, theme[ref[1]]);
+    const hex = v.match(/^#([0-9a-f]{6})$/i);
+    if (hex) return [...[0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16)), 1];
+    const rgba = v.match(/^rgba\(([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)\)$/);
+    assert.ok(rgba, `cannot read the colour "${v}"`);
+    return rgba.slice(1).map(Number);
+  };
+  const over = ([r, g, b, a], under) => [r, g, b].map((c, i) => c * a + under[i] * (1 - a));
+  const luminance = (rgb) =>
+    rgb
+      .map((c) => c / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+  // WCAG contrast of a token on a stack of surface tokens (the first is the top layer).
+  const contrast = (theme, token, ...surfaces) => {
+    const background = surfaces
+      .map((name) => colour(theme, theme[name]))
+      .reduceRight((under, layer) => over(layer, under), [0, 0, 0]);
+    const [a, b] = [over(colour(theme, theme[token]), background), background]
+      .map(luminance)
+      .sort((x, y) => y - x);
+    return (a + 0.05) / (b + 0.05);
+  };
+  const check = (min, token, ...surfaces) =>
+    Object.entries(themes).forEach(([name, theme]) => {
+      const ratio = contrast(theme, token, ...surfaces);
+      assert.ok(
+        ratio >= min,
+        `${name}: ${token} on ${surfaces.join(' over ')} is ${ratio.toFixed(2)}:1, below ${min}:1`,
+      );
+    });
+  const pageSurfaces = ['--bg', '--bg-raised', '--bg-sunken'];
+
+  it('gives every text token 4.5:1 on every page surface, in light and dark', () => {
+    [
+      '--fg',
+      '--fg-body',
+      '--fg-muted',
+      '--fg-subtle',
+      '--link',
+      '--link-hover',
+      '--accent-text',
+      '--go',
+      '--stop',
+    ].forEach((token) => pageSurfaces.forEach((surface) => check(4.5, token, surface)));
+  });
+
+  it('gives text on a fill 4.5:1, in light and dark', () => {
+    check(4.5, '--accent-fg', '--accent');
+    check(4.5, '--on-accent-soft', '--accent-soft');
+    // The success chip: --go on the --go-soft tint, on a page or a card.
+    check(4.5, '--go', '--go-soft', '--bg');
+    check(4.5, '--go', '--go-soft', '--bg-raised');
+  });
+
+  it('gives control borders and the focus ring 3:1 on every page surface, in light and dark', () => {
+    ['--line-strong', '--focus-ring'].forEach((token) =>
+      pageSurfaces.forEach((surface) => check(3, token, surface)),
+    );
+  });
+
+  it('keeps a link in a callout at the callout text colour on hover (--link-hover fails on the dark --accent-soft)', () => {
+    assert.match(read('styles/site.css'), /\.callout a:hover \{ color: var\(--on-accent-soft\);/);
+  });
+});
+
+describe('reflow at 320px (UI-10)', () => {
+  it('caps the venture page title by the viewport width, so a one-word name fits', () => {
+    assert.match(
+      read('styles/site.css'),
+      /\.venture-hero h1 \{[^}]*font-size: min\(var\(--t-display-2\), 12vw\);[^}]*overflow-wrap: break-word;/,
+    );
+  });
+});
