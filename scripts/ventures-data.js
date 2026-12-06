@@ -30,6 +30,13 @@
       desc: 'Helps two people agree on what to watch. No public users and no launch date yet.',
     },
     {
+      name: 'Muck In',
+      slug: 'muck-in',
+      chip: 'Proposal · prototype next',
+      meta: 'Co-op farming game · PC',
+      desc: 'A co-op farming game for up to four players: farm by hand, then automate. Working title. The go and stop numbers are written down. Nothing is playable yet.',
+    },
+    {
       name: 'gaminginit',
       slug: 'gaminginit',
       chip: 'Stopped · 21 Nov 2026',
