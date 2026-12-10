@@ -34,9 +34,9 @@
     {
       name: 'Muck In',
       slug: 'muck-in',
-      chip: 'Proposal · prototype next',
+      chip: 'Proposal · 0.2 in playtest',
       meta: 'Wellyboot Games · co-op farming game · PC',
-      desc: 'A co-op farming game for up to four players: farm by hand, then automate. Working title. The go and stop numbers are written down. Nothing is playable yet.',
+      desc: 'A co-op farming game for up to four players: farm by hand, then automate. Working title. The go and stop numbers are written down. Prototype 0.2 is in playtest and 0.3 is in progress.',
     },
     {
       name: 'Bang-Up',
