@@ -483,21 +483,27 @@ describe('reflow at 320px (UI-10)', () => {
 });
 
 describe('venture cards', () => {
-  const slugs = [...read('scripts/ventures-data.js').matchAll(/slug: '([^']+)'/g)].map((m) => m[1]);
+  const data = read('scripts/ventures-data.js');
+  const slugs = [...data.matchAll(/slug: '([^']+)'/g)].map((m) => m[1]);
+  const urls = [...data.matchAll(/^ {6}url: '([^']+)'/gm)].map((m) => m[1]);
 
   it('finds the ventures in the data file', () => {
-    assert.ok(slugs.length >= 5);
+    assert.ok(slugs.length >= 4);
   });
 
-  it('has a page for every venture card, since each card links to one', () => {
+  it('has a page for every venture card that links to one here', () => {
     slugs.forEach((slug) =>
       assert.ok(existsSync(join(root, 'ventures', slug, 'index.html')), slug),
     );
   });
 
-  it('lists top-level ventures only: a game sits under Wellyboot Games', () => {
-    assert.ok(slugs.includes('wellyboot-games'));
+  it('links a venture with its own site over https, and keeps no page for it here', () => {
+    assert.deepEqual(urls, ['https://wellybootgames.com/']);
+    assert.ok(!existsSync(join(root, 'ventures', 'wellyboot-games')));
+  });
+
+  it('lists top-level ventures only: a game is not a card', () => {
     assert.ok(!slugs.includes('muck-in'));
-    assert.match(read('ventures/wellyboot-games/index.html'), /href="\/ventures\/muck-in\/"/);
+    assert.match(read('ventures/index.html'), /href="\/ventures\/muck-in\/"/);
   });
 });
