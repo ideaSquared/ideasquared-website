@@ -18,7 +18,7 @@
     {
       name: 'CreatrGrid',
       slug: 'creatrgrid',
-      chip: 'Live alpha',
+      chip: 'Live beta',
       meta: 'Creator tools',
       desc: 'A personal site for content creators that updates itself. Connect YouTube, TikTok, Instagram and Twitch, and new posts appear on your page.',
     },
