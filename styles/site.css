@@ -519,8 +519,6 @@ dl.facts { margin: 0; }
 .project-card:hover { border-color: var(--line-strong); color: var(--fg-body); transform: translateY(-2px); box-shadow: var(--shadow-md); }
 .project-card.is-focus { border-color: var(--accent); }
 .project-card.is-stopped { background: transparent; border-style: dashed; box-shadow: none; }
-/* An idea has no venture page, so its card is not a link and does not lift on hover. */
-.project-card.is-idea:hover { border-color: var(--line); transform: none; box-shadow: var(--shadow-sm); }
 .project-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 .project-meta { font-size: var(--t-small); color: var(--fg-muted); }
 .project-name { font-size: var(--t-h3); }

@@ -5,8 +5,6 @@
   // chip:    short stage label shown on the card
   // focus:   true for the one venture the studio is focused on
   // stopped: true for ventures we have stopped working on (shown, not hidden)
-  // noPage:  true for an idea with no venture page yet: the card is not a link
-  //          and the idea stays out of the footer list
   // Only claim what we can back with a dated source.
   const VENTURES = [
     {
@@ -32,19 +30,11 @@
       desc: 'Helps two people agree on what to watch. No public users and no launch date yet.',
     },
     {
-      name: 'Muck In',
-      slug: 'muck-in',
-      chip: 'Proposal · 0.2 in playtest',
-      meta: 'Wellyboot Games · co-op farming game · PC',
-      desc: 'A co-op farming game for up to four players: farm by hand, then automate. Working title. The go and stop numbers are written down. Prototype 0.2 is in playtest and 0.3 is in progress.',
-    },
-    {
-      name: 'Bang-Up',
-      slug: 'bang-up',
-      chip: 'Idea · on paper',
-      meta: 'Wellyboot Games · prison management sim · PC',
-      desc: 'A 2D prison management sim with a British setting. Working title. It is on paper only: nothing is built and there are no dates.',
-      noPage: true,
+      name: 'Wellyboot Games',
+      slug: 'wellyboot-games',
+      chip: 'Games label · 1 in playtest',
+      meta: 'Games · PC',
+      desc: 'The studio\u2019s games label. Muck In, a co-op farming game, has prototype 0.2 in playtest. Bang-Up, a prison management sim, is an idea on paper. Both are working titles.',
     },
     {
       name: 'gaminginit',
@@ -62,18 +52,15 @@
   const STOPPED = VENTURES.filter((v) => v.stopped);
 
   function cardHtml(v) {
-    const cls = 'project-card' + (v.focus ? ' is-focus' : '') + (v.stopped ? ' is-stopped' : '')
-      + (v.noPage ? ' is-idea' : '');
+    const cls = 'project-card' + (v.focus ? ' is-focus' : '') + (v.stopped ? ' is-stopped' : '');
     const chip = 'chip' + (v.focus ? ' signal' : '') + (v.stopped ? ' stopped' : '');
-    const body = '<div class="project-top">'
+    return '<a class="' + cls + '" href="/ventures/' + v.slug + '/">'
+      + '<div class="project-top">'
         + '<span class="' + chip + '">' + v.chip + '</span>'
         + '<span class="project-meta">' + v.meta + '</span>'
       + '</div>'
       + '<h3 class="project-name">' + v.name + '</h3>'
-      + '<p class="project-desc">' + v.desc + '</p>';
-    if (v.noPage) return '<div class="' + cls + '">' + body + '</div>';
-    return '<a class="' + cls + '" href="/ventures/' + v.slug + '/">'
-      + body
+      + '<p class="project-desc">' + v.desc + '</p>'
       + '<div class="project-foot">Read the venture page →</div>'
     + '</a>';
   }
@@ -91,7 +78,7 @@
 
     const fl = document.getElementById('footer-ventures');
     if (fl) {
-      fl.innerHTML = VENTURES.filter((v) => !v.noPage).map((v) =>
+      fl.innerHTML = VENTURES.map((v) =>
         '<li><a href="/ventures/' + v.slug + '/">' + v.name + (v.stopped ? ' (stopped)' : '') + '</a></li>'
       ).join('\n');
     }

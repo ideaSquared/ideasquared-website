@@ -483,31 +483,21 @@ describe('reflow at 320px (UI-10)', () => {
 });
 
 describe('venture cards', () => {
-  const data = read('scripts/ventures-data.js');
-  const ventures = [...data.matchAll(/\{\s*name: '[^']+',[\s\S]*?\n {4}\}/g)].map(([entry]) => ({
-    slug: entry.match(/slug: '([^']+)'/)[1],
-    noPage: /noPage: true/.test(entry),
-  }));
+  const slugs = [...read('scripts/ventures-data.js').matchAll(/slug: '([^']+)'/g)].map((m) => m[1]);
 
   it('finds the ventures in the data file', () => {
-    assert.ok(ventures.length >= 5);
+    assert.ok(slugs.length >= 5);
   });
 
-  it('has a page for every venture whose card links to one', () => {
-    for (const { slug, noPage } of ventures.filter((v) => !v.noPage))
-      assert.ok(
-        existsSync(join(root, 'ventures', slug, 'index.html')),
-        `${slug}, noPage ${noPage}`,
-      );
+  it('has a page for every venture card, since each card links to one', () => {
+    slugs.forEach((slug) =>
+      assert.ok(existsSync(join(root, 'ventures', slug, 'index.html')), slug),
+    );
   });
 
-  it('has no page for an idea marked noPage, so nothing links to a missing page', () => {
-    for (const { slug } of ventures.filter((v) => v.noPage))
-      assert.ok(!existsSync(join(root, 'ventures', slug, 'index.html')), slug);
-  });
-
-  it('renders a noPage card without a link and keeps it out of the footer list', () => {
-    assert.match(data, /if \(v\.noPage\) return '<div class="'/);
-    assert.match(data, /VENTURES\.filter\(\(v\) => !v\.noPage\)/);
+  it('lists top-level ventures only: a game sits under Wellyboot Games', () => {
+    assert.ok(slugs.includes('wellyboot-games'));
+    assert.ok(!slugs.includes('muck-in'));
+    assert.match(read('ventures/wellyboot-games/index.html'), /href="\/ventures\/muck-in\/"/);
   });
 });
