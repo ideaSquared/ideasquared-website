@@ -1,0 +1,18 @@
+<h2>Why it exists</h2>
+<p>Every venture has its own social accounts, and each one needs a steady run of posts. Planning them in a spreadsheet and posting by hand on each platform does not scale past a couple of brands. So we built one place for it: workspaces and brands, a social account list for each brand, a composer with a caption and a time for each account, and month and week calendars that show what goes out when.</p>
+
+<h2>What it publishes, and what it doesn&rsquo;t</h2>
+<p>Instagram is connected once for the whole organisation through Meta, and each Instagram account is then assigned to a workspace and brand. Facebook Pages work the same way. Discord accounts publish through a webhook. Those posts go out by themselves when they are due.</p>
+<p>X, LinkedIn, TikTok and YouTube are planned in the same composer and calendar, but the app does not send them. When one is due, it shows under &ldquo;Ready to post&rdquo;: you post it on the platform yourself, then mark it as posted. Carousels and videos are handled the same way, because the app does not store them. One calendar matters more than full automation on day one.</p>
+
+<h2>Never post twice</h2>
+<p>The rule we cared most about: an unknown result is never retried. Each platform adapter must say whether a post definitely went out, definitely did not, or might have. Only &ldquo;definitely did not, and the error was temporary&rdquo; is retried by itself, after 1, 5, 15 and 60 minutes. If contact is lost partway through, the post is marked <code>uncertain</code> and waits for a person, who must confirm they checked the account before it is tried again. A missed post is annoying. A post published twice is worse.</p>
+
+<h2>One Durable Object</h2>
+<p>The whole app&rsquo;s data and its scheduler live in one SQLite-backed Durable Object. Database calls inside it are synchronous, so saving a post and claiming it for publishing cannot interleave with another request. It has one alarm, always set to the moment the next post is due, so there is no queue to run. A small team and a few hundred posts a year fit easily inside its limits.</p>
+
+<h2>From content plan to posts</h2>
+<p>Posts can be grouped into campaigns, and carry the details of a content plan: a code, a pillar, a format, a link and a planned week and weekday. A schedule for each workspace works out the time for each account from the week the plan starts and each platform&rsquo;s first time of day. A post can be held for approval, and nothing is scheduled or published until someone approves it, one post or a whole week at a time.</p>
+
+<h2>Shipped like everything else</h2>
+<p>The app sits behind Cloudflare Access, and only three paths are open: images and Meta&rsquo;s sign-in callback, because Instagram and Meta can&rsquo;t sign in, and a health check. It deploys through <a href="/tools/#shipper">shipper</a>: a <code>ship.yaml</code>, a health check after every deploy, a rollback if it fails, and a message in Discord. <code>eng</code> clones it with every other repo. An internal tool gets the same safety rules as a product.</p>

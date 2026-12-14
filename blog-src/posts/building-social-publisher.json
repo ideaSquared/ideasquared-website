@@ -1,0 +1,13 @@
+{
+  "title": "One calendar for every brand: building Social Publisher.",
+  "description": "How Social Publisher plans and publishes social posts for every ideaSquared brand, and why it never sends a post twice.",
+  "series": "tools",
+  "chip": "SOCIAL",
+  "covers": "December 2026",
+  "summary": "One calendar, one Durable Object, and a rule that a post with an unknown result is never sent again on its own.",
+  "lede": "Social Publisher plans, schedules and publishes the social posts for every ideaSquared brand from one calendar. It is an internal tool, it runs entirely on Cloudflare, and it deploys with shipper like everything else.",
+  "tool": {
+    "href": "/tools/#social-publisher",
+    "title": "Social Publisher on the tools page"
+  }
+}
