@@ -46,7 +46,7 @@
   <div class="container">
     <span class="eyebrow signal">Studio tools</span>
     <h1>The tools that run the studio.</h1>
-    <p>A one-person studio has no platform team, so we wrote one down in code. Four tools deploy every venture, keep personal data out of the logs, and set up a new machine with one command. All four are public on GitHub.</p>
+    <p>A one-person studio has no platform team, so we wrote one down in code. Four tools deploy every venture, keep personal data out of the logs, and set up a new machine with one command. A fifth plans and publishes our social posts. The first four are public on GitHub.</p>
   </div>
 </section>
 
@@ -62,6 +62,7 @@
       <div><dt>Write logs</dt><dd><a href="#log">@ideasquared/log</a> is how every server writes a log line, with no personal data.</dd></div>
       <div><dt>Deploy</dt><dd><a href="#shipper">shipper</a> deploys, checks the result and rolls back if it fails.</dd></div>
       <div><dt>Read logs</dt><dd><a href="#agent-idea">Agent Idea</a> reads the logs back, sanitised, for people and for Claude.</dd></div>
+      <div><dt>Post</dt><dd><a href="#social-publisher">Social Publisher</a> plans every brand&rsquo;s social posts on one calendar, and deploys with shipper.</dd></div>
     </dl>
   </div>
 </section>
@@ -69,9 +70,9 @@
 <section class="section" aria-labelledby="tools-title">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow">The four tools</span>
+      <span class="eyebrow">The five tools</span>
       <h2 id="tools-title">What each one does.</h2>
-      <p>All four were built in November 2026, for every ideaSquared product.</p>
+      <p>The first four were built in November 2026, for every ideaSquared product. Social Publisher followed in December.</p>
     </div>
     <ul class="tool-list">
       <li class="tool-card" id="shipper">
@@ -122,6 +123,18 @@
         </ul>
         <div class="tool-links"><a href="/blog/building-eng/">How we built it</a><a href="https://github.com/ideaSquared/eng">Source on GitHub</a><span>MIT licence</span></div>
       </li>
+      <li class="tool-card" id="social-publisher">
+        <span class="tool-cmd">web app</span>
+        <h3>Social Publisher</h3>
+        <p class="tool-tag">One calendar for every brand&rsquo;s social posts.</p>
+        <ul>
+          <li>Plans, schedules and publishes posts for every ideaSquared brand, with a caption and a time for each account, on month and week calendars.</li>
+          <li>Instagram and Facebook Pages are published through Meta, and Discord through a webhook. X, LinkedIn, TikTok and YouTube posts show as &ldquo;Ready to post&rdquo; when due, and are ticked off by hand.</li>
+          <li>If it can&rsquo;t tell whether a post went out, it never sends it again on its own, so nothing is published twice.</li>
+          <li>Campaigns, a weekly schedule and an approval step turn a content plan into posts.</li>
+        </ul>
+        <div class="tool-links"><span>Internal tool, not public</span><span>Deploys with shipper</span></div>
+      </li>
     </ul>
   </div>
 </section>
@@ -137,7 +150,7 @@
       <div><dt>Safety in the tool</dt><dd>A rule the tool enforces can&rsquo;t be forgotten at 11pm on a weeknight.</dd></div>
       <div><dt>Privacy by default</dt><dd>Personal data is stopped when a log is written, and again when it is read.</dd></div>
       <div><dt>Small and boring</dt><dd>Plain TypeScript on Cloudflare Workers and GitHub Actions. Nothing new to host.</dd></div>
-      <div><dt>In the open</dt><dd>The code is public, and the posts below say what went wrong along the way.</dd></div>
+      <div><dt>In the open</dt><dd>The deploy, logging and setup code is public, and the posts below say what went wrong along the way.</dd></div>
     </dl>
   </div>
 </section>
