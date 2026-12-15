@@ -116,6 +116,11 @@
       "slug": "claude-code-in-the-git-history",
       "date": "2027-02-25",
       "watch": "Counts are as of 28 Nov 2026 and say so; keep that wording."
+    },
+    {
+      "slug": "building-social-publisher",
+      "date": "2027-03-02",
+      "watch": "Written on 14 Dec 2026, before the first deploy and the four-week trial, with Instagram tested only against a fake Meta. Re-check every claim against social-publisher's README. When it goes live: change the tools series intro (\"Three posts ... in November 2026\"), and add a How we built it link to the Social Publisher card on /tools/."
     }
   ]
 }
