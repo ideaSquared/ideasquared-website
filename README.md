@@ -37,8 +37,13 @@ arrived; everything else waits in `blog-src/`, which `.assetsignore` keeps off t
 - The build refuses a live post that links to a post which is not live yet. `pnpm test` fails if a post is
   published before its date, or if `blog/` differs from a fresh build (run `pnpm blog:build` after editing
   `blog-src/`).
-- Every post carries the byline "By Alex Jenkinson, with support from Claude". A scheduled task runs on each
-  publish date: it re-checks the post's `watch` note, builds, and opens a pull request.
+- Every post carries the byline "By Alex Jenkinson, with support from Claude".
+- Publishing is automatic: `.github/workflows/blog-publish.yml` runs every day at 06:17 UTC, builds for today, and
+  if a post is due it runs the checks, commits the built files to `main` and starts `ci.yml`, which deploys. A
+  failed run (for example a post linking to one that is not live yet) emails the owner and publishes nothing.
+- A Claude scheduled task (Blog watch check) runs the evening before each publish day. It re-checks the `watch`
+  note of the posts due next and, only if something changed, opens a pull request that adds a dated update note
+  or moves the post's date. It never publishes.
 
 ## Develop
 

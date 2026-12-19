@@ -1,0 +1,70 @@
+# Publishes blog posts on their schedule.json date with no person or agent involved.
+# Every day it builds the blog for today (UTC). If a post is due, it runs the repo's checks, commits the built
+# files to main and starts ci.yml on main, which deploys staging then production as for any merge.
+# A push made with GITHUB_TOKEN does not start other workflows, so the deploy is started with workflow_dispatch.
+# Re-checking a post's `watch` note before its date is the "Blog watch check" scheduled task's job, not this one.
+name: Publish blog
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: blog-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish due posts
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm blog:build
+      - name: Find due posts
+        id: due
+        run: |
+          slugs=$(git ls-files --others --exclude-standard blog/ | cut -d/ -f2 | sort -u | tr '\n' ' ' | sed 's/ $//')
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Nothing due today."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Due: ${slugs:-index and sitemap only}"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "slugs=${slugs}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Checks
+        if: steps.due.outputs.changed == 'true'
+        run: pnpm format:check && pnpm lint && pnpm check:html && pnpm test
+      - name: Commit to main
+        if: steps.due.outputs.changed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SLUGS: ${{ steps.due.outputs.slugs }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add blog sitemap.xml
+          git commit -m "docs(blog): publish ${SLUGS:-scheduled posts}"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
+      - name: Deploy
+        if: steps.due.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run ci.yml --ref main
