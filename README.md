@@ -41,9 +41,9 @@ arrived; everything else waits in `blog-src/`, which `.assetsignore` keeps off t
 - Publishing is automatic: `.github/workflows/blog-publish.yml` runs every day at 06:17 UTC, builds for today, and
   if a post is due it runs the checks, commits the built files to `main` and starts `ci.yml`, which deploys. A
   failed run (for example a post linking to one that is not live yet) emails the owner and publishes nothing.
-- A Claude scheduled task (Blog watch check) runs the evening before each publish day. It re-checks the `watch`
-  note of the posts due next and, only if something changed, opens a pull request that adds a dated update note
-  or moves the post's date. It never publishes.
+- A Claude scheduled task (Blog watch check) runs once a week, on Monday at 03:43 UTC. It re-checks the `watch`
+  note of the posts due in the next 7 days and, only if something changed, opens a pull request that adds a dated
+  update note or moves the post's date. It never publishes.
 
 ## Develop
 
