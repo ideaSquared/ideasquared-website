@@ -1,0 +1,13 @@
+{
+  "title": "Each restart left nine consumers behind.",
+  "description": "On 25 December AdoptDontShop staging reached its limit of 1000 message consumers and its gateway could not start. The cause, the fix and the alert we added.",
+  "lede": "On 25 December our staging gateway kept crashing as it started. The message server was full: 1000 consumers out of 1000. Most of them belonged to gateway processes that no longer existed.",
+  "series": "engineering",
+  "chip": "ADOPTDONTSHOP",
+  "covers": "25 Dec 2026",
+  "repo": {
+    "url": "https://github.com/ideaSquared/adopt-dont-shop",
+    "label": "ideaSquared/adopt-dont-shop"
+  },
+  "summary": "Nine of our gateway&rsquo;s eleven message consumers took a new random name on every start and never expired. After enough restarts, staging hit its limit and the gateway could not start."
+}
