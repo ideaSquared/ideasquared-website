@@ -1,0 +1,25 @@
+<h2>What we saw</h2>
+<p>AdoptDontShop&rsquo;s gateway is the service that browsers talk to. It hears about new events through NATS JetStream, a message server. Each thing that reads from a JetStream stream is called a consumer.</p>
+<p>On 25 December the gateway on staging was crash-looping with the error <code>maximum consumers limit reached</code>. NATS was at 1000 of its 1000 consumers per stream, so the gateway could not add its own.</p>
+
+<h2>Why the names were random</h2>
+<p>The gateway can run as more than one copy. Some events have to reach every copy: for example, a chat message has to reach whichever copy holds the reader&rsquo;s connection. If the copies shared one consumer, each event would go to only one of them.</p>
+<p>So each copy creates its own consumers, with a random ID in the name. That part was deliberate. The gap was what happens afterwards. A new start makes new names, so nothing ever reuses the old consumers. Nine of the gateway&rsquo;s eleven had no expiry, so every restart left nine behind for good.</p>
+
+<h2>The setting we already had</h2>
+<p>The other two consumers already set a one-hour expiry. The code next to them said why: the name is new on each start, so the server should drop the consumer once the process has been gone that long. The nine others did not have it.</p>
+
+<h2>The fix</h2>
+<p>All eleven now use the same one-hour expiry, from one shared constant. A running copy is always waiting for its next message, so it does not count as inactive.</p>
+<p>Before merging, we tested it against a real NATS 2.15.3 server, the version staging runs. We filled a stream to 1000 consumers and got the same error. We cleared the stale ones, registered all eleven gateway consumers and confirmed each had a 60-minute expiry. With a 3-second expiry, an abandoned consumer was removed and a connected, idle one was kept.</p>
+<p>The fix did not repair staging by itself. Consumers left by earlier restarts had no expiry, so they had to be deleted by hand.</p>
+
+<h2>The alert we did not have</h2>
+<p>Nothing warned us before the limit. Our monitoring collected no figures from NATS at all. We added a small exporter for them and two alerts: a warning above 500 consumers for 10 minutes, and a critical alert above 800 for 5 minutes. The normal level is roughly 60. The cleanup steps are now written down as a runbook.</p>
+
+<h2>What we learned</h2>
+<ul class="lessons">
+<li><strong>A new name on every start needs an expiry.</strong> Anything a process creates under a one-off name outlives it unless something removes it.</li>
+<li><strong>A fix in one place is not a rule.</strong> One file had the right setting and the reason for it. The other consumers did not pick it up until they shared the constant.</li>
+<li><strong>Watch the limits, not only the services.</strong> The count could have been seen rising long before it reached 1000, if we had been collecting it.</li>
+</ul>
