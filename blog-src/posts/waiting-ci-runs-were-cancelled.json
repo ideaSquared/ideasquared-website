@@ -1,0 +1,13 @@
+{
+  "title": "The CI runs we thought were safe.",
+  "description": "We told GitHub Actions not to cancel runs on main, and it cancelled them anyway. The setting protects the running job, not the waiting ones.",
+  "lede": "Our main branch was set never to cancel a run in progress. Runs on main were still being cancelled. The setting did what it said, and we had read more into it.",
+  "series": "engineering",
+  "chip": "SHIPPER",
+  "covers": "17 to 26 Dec 2026",
+  "repo": {
+    "url": "https://github.com/ideaSquared/shipper",
+    "label": "ideaSquared/shipper"
+  },
+  "summary": "<code>cancel-in-progress: false</code> protects the run that is going. By default GitHub keeps only one waiting run behind it, and cancels the one before."
+}

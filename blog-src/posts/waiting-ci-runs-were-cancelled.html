@@ -1,0 +1,24 @@
+<h2>What we saw</h2>
+<p>In three of our repos, a release happens only after CI passes on <code>main</code>. When several pull requests merged close together, some of those CI runs were cancelled: two in <code>agent-idea</code> on 17 December, and two each in <code>shipper</code> and <code>eng</code> on 24 December.</p>
+<p>A cancelled run never passes, so a version merged in one of those commits would get no tag and no GitHub Release. None was lost, because those merges did not change the version number.</p>
+
+<h2>What the setting does</h2>
+<p>Runs on <code>main</code> share one concurrency group, so they go one at a time. We had set <code>cancel-in-progress: false</code> for them.</p>
+<p>That setting is about the run that is already going. It says nothing about the runs waiting behind it. By default a group holds one waiting run. When another arrives, GitHub <a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency">cancels the one that was waiting</a> and puts the new one in its place.</p>
+<p>So two merges are fine: one run goes and one waits. With three close together, the middle one is cancelled.</p>
+
+<h2>The fix</h2>
+<p>GitHub has a second setting, <code>queue</code>. Its default is <code>single</code>. With <code>max</code>, up to 100 runs can wait. We added it for runs on <code>main</code> on 26 December.</p>
+<p>Pull requests are different. There, a newer push should cancel the older run. GitHub rejects <code>queue: max</code> together with <code>cancel-in-progress: true</code>, so both values depend on the event. In shipper, pull requests keep <code>single</code> and cancel superseded runs, and <code>main</code> gets <code>max</code> and cancels nothing that is running.</p>
+<p>Our release workflows had the same kind of shared group. Fixing only CI would have moved the problem there, so they changed too.</p>
+<p>There was one side effect to accept. In <code>agent-idea</code> the CI workflow also deploys. A commit that used to be skipped in a burst of merges now takes its turn and is deployed.</p>
+
+<h2>What we could not test</h2>
+<p>Concurrency cannot be run on a developer&rsquo;s machine, and the pull request&rsquo;s own CI only exercises the pull request side. When we merged, the <code>main</code> side had not been tested. The test is to merge three pull requests close together and check that no run is cancelled.</p>
+
+<h2>What we learned</h2>
+<ul class="lessons">
+<li><strong>Read a setting for what it names.</strong> <code>cancel-in-progress</code> covers runs in progress. A waiting run is not in progress.</li>
+<li><strong>A cancelled run is easy to miss.</strong> If something only happens after a pass, a run that never finishes means it silently does not happen.</li>
+<li><strong>Follow the fix downstream.</strong> Any other workflow sharing a group can drop work the same way.</li>
+</ul>

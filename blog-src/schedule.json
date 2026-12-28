@@ -126,6 +126,11 @@
       "slug": "restarts-that-filled-the-queue",
       "date": "2026-12-31",
       "watch": "adopt-dont-shop #2614 and #2615. Check gateway consumers still set the one-hour expiry (services/gateway/src/ws/replica-consumer.ts) and the alert levels in infra/prometheus/rules/jetstream-consumers.yml still match."
+    },
+    {
+      "slug": "waiting-ci-runs-were-cancelled",
+      "date": "2027-01-07",
+      "watch": "Says the main-branch queue had not been tested when merged. Check CI runs on main in shipper, eng and agent-idea for cancellations since 26 Dec 2026, and whether three close merges have since run without one. Check GitHub's concurrency docs still say single is the default and max holds 100."
     }
   ]
 }
