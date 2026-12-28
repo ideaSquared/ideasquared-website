@@ -17,6 +17,7 @@ updates:
           - minor
           - patch
 
+  # Includes ideaSquared/shipper: a bump of its `uses:` lines is the whole change, nothing else to edit by hand.
   - package-ecosystem: github-actions
     directory: /
     schedule:
