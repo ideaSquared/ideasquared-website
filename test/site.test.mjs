@@ -214,6 +214,7 @@ describe('Workers static assets config (SITE-12, SITE-14, SITE-16, SITE-18)', ()
 describe('deploy and preview flow', () => {
   const ci = read('.github/workflows/ci.yml');
   const preview = read('.github/workflows/preview.yml');
+  const upload = read('.github/workflows/preview-upload.yml');
 
   it('deploys production after staging, in the same run, through shipper', () => {
     assert.match(
@@ -221,21 +222,47 @@ describe('deploy and preview flow', () => {
       /deploy-production:[\s\S]*?needs: deploy-staging[\s\S]*?environment: production/,
     );
     assert.match(read('ship.yaml'), /production:\s*\n\s*requires: \[staging\]/);
-    assert.doesNotMatch(ci + preview, /wrangler (pages )?deploy( |$)/m);
+    assert.doesNotMatch(ci + preview + upload, /wrangler (pages )?deploy( |$)/m);
   });
 
-  it('previews only same-repo PRs, with write access on the preview job alone', () => {
+  it('previews only same-repo PRs, with write access on the upload job alone', () => {
     assert.match(preview, /head\.repo\.full_name == github\.repository/);
     assert.match(preview, /github\.event\.pull_request\.user\.login != 'dependabot\[bot\]'/);
-    assert.match(preview, /environment: preview/);
-    assert.match(preview, /--preview-alias "pr-\$\{PR_NUMBER\}"/);
-    assert.match(preview, /^permissions:\n {2}contents: read\n/m);
-    assert.equal(preview.match(/pull-requests: write/g)?.length, 1);
+    assert.match(upload, /workflow_run\.head_repository\.full_name == github\.repository/);
+    assert.match(upload, /workflow_run\.conclusion == 'success'/);
+    assert.match(upload, /environment: preview/);
+    assert.match(upload, /--preview-alias "pr-\$\{PR_NUMBER\}"/);
+    [preview, upload].forEach((workflow) =>
+      assert.match(workflow, /^permissions:\n {2}contents: read\n/m),
+    );
+    assert.doesNotMatch(preview, /: write/);
+    assert.equal(upload.match(/: write/g)?.length, 1);
+    assert.match(upload, /pull-requests: write/);
+  });
+
+  it('gives no workflow that runs on pull requests a secret or the preview Environment', () => {
+    const onPullRequest = readdirSync(join(root, '.github/workflows'))
+      .map((file) => read(`.github/workflows/${file}`).replace(/^\s*#.*$/gm, ''))
+      .filter((workflow) => /^ {2}pull_request(_target)?:/m.test(workflow));
+    assert.equal(onPullRequest.length, 2);
+    onPullRequest.forEach((workflow) => {
+      assert.doesNotMatch(workflow, /pull_request_target/);
+      assert.doesNotMatch(workflow, /secrets\s*[.[]/);
+      assert.doesNotMatch(workflow, /environment:\s*(name:\s*)?['"]?preview/);
+    });
+  });
+
+  it("uploads the PR's files with main's tools and settings", () => {
+    assert.match(upload, /^ {2}workflow_run:\n {4}workflows: \[Preview\]$/m);
+    assert.match(upload, /ref: \$\{\{ github\.event\.repository\.default_branch \}\}/);
+    assert.equal(upload.match(/actions\/checkout@/g)?.length, 1);
+    assert.match(upload, /--config wrangler\.jsonc --assets "\$SITE"/);
+    assert.match(upload, /cp \.assetsignore "\$SITE\/\.assetsignore"/);
   });
 
   it('never interpolates event data into a run script', () => {
     const runs = [
-      ...preview.matchAll(
+      ...upload.matchAll(
         /^ +(?:- )?run: [|>]?-?\n?([\s\S]*?)(?=^ {6}- |^ {6}[a-z-]+:|(?![\s\S]))/gm,
       ),
     ].map((m) => m[1]);
