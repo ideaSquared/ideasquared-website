@@ -82,9 +82,11 @@ Deploys go through shipper (`ship.yaml`); nothing runs `wrangler deploy` directl
 
 - **Preview (pull requests):** every pull request from this repo (not forks, not Dependabot) uploads a preview
   version of the production Worker with `wrangler versions upload --preview-alias pr-<number>` and keeps one
-  comment on the PR with the URL, `https://pr-<number>-ideasquared-website.<workers.dev subdomain>.workers.dev`
-  (`preview.yml`). A preview version gets no production traffic and is not a deploy. It is served from
-  `workers.dev` through Cloudflare's version URLs, which `preview_urls: true` in `wrangler.jsonc` keeps on after
+  comment on the PR with the URL, `https://pr-<number>-ideasquared-website.<workers.dev subdomain>.workers.dev`.
+  Two workflows do it: `preview.yml` packs the PR's files, with no secrets, and `preview-upload.yml` then uploads
+  them from `main`, with `main`'s wrangler, `wrangler.jsonc` and `.assetsignore`. So a change to those files, or to
+  `preview-upload.yml`, shows in previews only once it is merged. A preview version gets no production traffic and
+  is not a deploy. It is served from `workers.dev` through Cloudflare's version URLs, which `preview_urls: true` in `wrangler.jsonc` keeps on after
   `workers_dev` is set to `false` (their default follows `workers_dev`). Only the 1000 most recent aliases are kept.
 - **Merge to `main`:** CI runs, then shipper deploys **staging** (`ideasquared-website-staging`) and, in the same
   run, **production** (`ideasquared-website`). There is no manual production step and no reviewer. The gate for
@@ -95,8 +97,8 @@ Deploys go through shipper (`ship.yaml`); nothing runs `wrangler deploy` directl
 ideasquared-website production` puts back the previous commit.
 - **GitHub Environments:** `staging` and `production` hold `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`;
   `production` is limited to the `main` branch and has no required reviewer (`ship doctor` warns about that; it is
-  expected). `preview` holds its own pair of the same two secrets for the preview job, so pull-request code never
-  sees the production Environment.
+  expected). `preview` holds its own pair of the same two secrets for `preview-upload.yml`, and must be limited
+  to the `main` branch too: that workflow always runs on `main`.
 - The site needs no other secrets or variables.
 
 ### Custom domains
