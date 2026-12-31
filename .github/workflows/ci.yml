@@ -118,6 +118,7 @@ jobs:
     needs: [verify, lighthouse]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     permissions:
+      actions: read # the gate reads whether an unfinished deploy's run is over
       contents: read
       checks: read
       deployments: write
@@ -131,6 +132,7 @@ jobs:
     needs: deploy-staging
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     permissions:
+      actions: read # the gate reads whether an unfinished deploy's run is over
       contents: read
       checks: read
       deployments: write
