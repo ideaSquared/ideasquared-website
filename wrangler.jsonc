@@ -11,7 +11,7 @@
     // Unknown paths answer 404 with ./404.html.
     "not_found_handling": "404-page",
   },
-  // Version (preview) URLs for `wrangler versions upload --preview-alias pr-<n>` (preview.yml). Their default
+  // Version (preview) URLs for `wrangler versions upload --preview-alias pr-<n>` (preview-upload.yml). Their default
   // follows `workers_dev`, so without this they would stop when `workers_dev` is set to false at cutover.
   // They are served from workers.dev (the account's workers.dev subdomain must exist); custom domains
   // never serve them.
