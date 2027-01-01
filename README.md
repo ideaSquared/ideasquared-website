@@ -58,7 +58,7 @@ Checks (all run in CI):
 
 ```bash
 pnpm format:check   # Prettier, tooling files only; the published HTML, CSS and JS are formatted by hand
-pnpm lint           # ESLint over scripts/
+pnpm lint           # Oxlint over scripts/
 pnpm check:html     # html-validate over every .html file
 pnpm test           # the CSP matches the pages, header values, caching rule, wrangler config
 pnpm check:deploy   # wrangler deploy --dry-run for production and staging
