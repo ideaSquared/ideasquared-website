@@ -225,6 +225,21 @@ describe('deploy and preview flow', () => {
     assert.doesNotMatch(ci + preview + upload, /wrangler (pages )?deploy( |$)/m);
   });
 
+  it('lets the shipper gate read workflow runs in every job that calls it', () => {
+    const callers = readdirSync(join(root, '.github/workflows')).flatMap((file) =>
+      read(`.github/workflows/${file}`)
+        .split(/^(?= {2}[\w-]+:\s*$)/m)
+        .filter((job) =>
+          /^ {4}uses: ideaSquared\/shipper\/\.github\/workflows\/(deploy|gate)\.yml@/m.test(job),
+        )
+        .map((job) => ({ file, job })),
+    );
+    assert.equal(callers.length, 4);
+    callers.forEach(({ file, job }) =>
+      assert.match(job, /^ {4}permissions:\n(?: {6}.*\n)*? {6}actions: read\b/m, file),
+    );
+  });
+
   it('previews only same-repo PRs, with write access on the upload job alone', () => {
     assert.match(preview, /head\.repo\.full_name == github\.repository/);
     assert.match(preview, /github\.event\.pull_request\.user\.login != 'dependabot\[bot\]'/);

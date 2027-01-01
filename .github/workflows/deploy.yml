@@ -25,6 +25,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     permissions:
+      actions: read # the gate reads whether an unfinished deploy's run is over
       contents: read
       checks: read
       deployments: write
