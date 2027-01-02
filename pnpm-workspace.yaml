@@ -16,3 +16,7 @@ allowBuilds:
 # the Lighthouse CI step (dev only, never deployed). Revisit when lighthouse moves on.
 trustPolicyExclude:
   - chromium-bidi@157.0.8090-0
+
+overrides:
+  # miniflare pins ws 8.23.1, which has open advisories. Remove once miniflare asks for a patched ws.
+  'ws@<8.23.4': '8.23.4'
